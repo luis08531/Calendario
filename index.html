@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calendario de Adviento</title>
+    <title>Para Oshita</title>
+    <meta name="robots" content="noindex, nofollow">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
@@ -85,6 +86,31 @@
                 0 0 0 7px #ffffff,
                 0 18px 34px rgba(2, 132, 199, 0.42);
         }
+        .max-card.locked { cursor: not-allowed; }
+        .max-card.locked:hover { transform: none; }
+        .max-card.locked:not(.day-25) { background: #e0f2fe; }
+        .max-card.locked:not(.day-25):hover {
+            background: #e0f2fe;
+            box-shadow: 0 0 0 3px #7dd3fc, 0 10px 22px rgba(2, 132, 199, 0.2);
+        }
+        .max-card.day-25.locked { filter: saturate(0.6); }
+        .max-card.day-25.locked:hover {
+            box-shadow: 0 0 0 4px #e0f2fe, 0 0 0 7px #ffffff, 0 18px 34px rgba(2, 132, 199, 0.42);
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .shake { animation: shake 0.4s ease; }
+        .cd-box {
+            background: rgba(255, 255, 255, 0.92);
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 0 0 3px #7dd3fc, 0 8px 16px rgba(2, 132, 199, 0.2);
+            border-radius: 18px;
+        }
         .max-photo-box {
             background: #ffffff;
             padding: 10px 10px 22px 10px;
@@ -103,12 +129,15 @@
     <canvas id="clouds-canvas"></canvas>
     <div class="maximal-pattern"></div>
 
+    <!-- Aviso de modo prueba (solo visible con ?prueba=1 o ?fecha=AAAA-MM-DD) -->
+    <div id="test-badge" class="hidden fixed bottom-3 left-3 z-[60] bg-sky-950 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-full border-2 border-white shadow-lg">MODO PRUEBA</div>
+
     <!-- Interfaz de inicio (no revela qué es) -->
     <section id="intro-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4">
         <div class="hero-max max-w-md w-full p-7 sm:p-9 text-center">
             <img
                 src="Grunon1.jpg"
-                alt="Grunon1.jpg"
+                alt="Gruñón" onerror="this.style.display='none'"
                 class="w-24 h-24 object-cover mx-auto mb-4 rounded-full border-4 border-white shadow-[0_0_0_4px_#7dd3fc,0_10px_20px_rgba(2,132,199,0.25)]"
             >
 
@@ -137,34 +166,53 @@
             <div class="hero-max p-6 sm:p-8 text-center">
                 <img
                     src="Grunon1.jpg"
-                    alt="Grunon1.jpg"
+                    alt="Gruñón" onerror="this.style.display='none'"
                     class="w-24 h-24 object-cover mx-auto mb-3 rounded-full border-4 border-white shadow-[0_0_0_4px_#7dd3fc,0_10px_20px_rgba(2,132,199,0.25)]"
                 >
 
-                <h1 class="font-display text-4xl sm:text-6xl font-bold text-sky-950">
-                    Calendario de Adviento
+                <h1 id="main-title" class="font-display text-4xl sm:text-6xl font-bold text-sky-950">
+                    Para Oshita
                 </h1>
 
-                <p class="text-sky-900 font-semibold text-sm sm:text-base mt-2 max-w-md mx-auto">
-                    Oshita, abre cada día y dime cuál carta escrita a mano te toca.
+                <p id="main-subtitle" class="text-sky-900 font-semibold text-sm sm:text-base mt-2 max-w-md mx-auto">
+                    Hay algo preparado para ti entre las nubes.
                 </p>
 
                 <div id="countdown" class="mt-4 inline-block bg-sky-100 border-2 border-sky-300 px-5 py-2 rounded-full text-xs sm:text-sm font-bold text-sky-950 shadow-sm">
                     Lista para tu regalo · 1 de diciembre inicia todo
                 </div>
+
+                <div id="big-countdown" class="mt-5 grid grid-cols-4 gap-2 sm:gap-3 max-w-md mx-auto">
+                    <div class="cd-box p-2 sm:p-3 text-center">
+                        <div id="cd-d" class="font-display text-3xl sm:text-5xl font-bold text-sky-950">0</div>
+                        <div class="text-[10px] sm:text-xs font-extrabold text-sky-800 uppercase tracking-wide">días</div>
+                    </div>
+                    <div class="cd-box p-2 sm:p-3 text-center">
+                        <div id="cd-h" class="font-display text-3xl sm:text-5xl font-bold text-sky-950">0</div>
+                        <div class="text-[10px] sm:text-xs font-extrabold text-sky-800 uppercase tracking-wide">horas</div>
+                    </div>
+                    <div class="cd-box p-2 sm:p-3 text-center">
+                        <div id="cd-m" class="font-display text-3xl sm:text-5xl font-bold text-sky-950">0</div>
+                        <div class="text-[10px] sm:text-xs font-extrabold text-sky-800 uppercase tracking-wide">min</div>
+                    </div>
+                    <div class="cd-box p-2 sm:p-3 text-center">
+                        <div id="cd-s" class="font-display text-3xl sm:text-5xl font-bold text-sky-950">0</div>
+                        <div class="text-[10px] sm:text-xs font-extrabold text-sky-800 uppercase tracking-wide">seg</div>
+                    </div>
+                </div>
             </div>
         </header>
 
         <!-- Cuadrícula de 25 días -->
-        <main class="relative z-10 max-w-6xl mx-auto px-4">
-            <div id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+        <main id="calendar-main" class="hidden relative z-10 max-w-6xl mx-auto px-4">
+            <div id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                 <!-- Generado con JS -->
             </div>
         </main>
     </div>
 
     <!-- Modal -->
-    <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-sky-950/60 backdrop-blur-sm p-4">
+    <div id="modal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-sky-950/60 backdrop-blur-sm p-4">
         <div class="hero-max max-w-md w-full p-6 relative text-center max-h-[90vh] overflow-y-auto">
 
             <button type="button" onclick="closeModal()" aria-label="Cerrar" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-950 font-extrabold flex items-center justify-center transition cursor-pointer">
@@ -244,8 +292,53 @@
             { day: 25, tag: "Día 25", preview: "Ya llegó Santa con tu regalo", title: "¡Feliz Navidad, mi amor!", photo: "Foto10.jpg", grunon: "Grunon4.jpg", caption: "Regalo de Navidad", message: "Ya llegó Santa, mi amor. Me dijo que te diera tu regalo de Navidad que yo le pedí especialmente para ti. Beshosh, pronto irá para allá.", letter: "Feliz Navidad amor! Ya abrí el día 25, soy tu Oshita y ya quiero mi regalo que le pediste a Santa.", isFinal: true }
         ];
 
-        let openedDays = JSON.parse(localStorage.getItem('adviento_oshita_clean_v1')) || [];
-        let unlockedPhotos = JSON.parse(localStorage.getItem('adviento_oshita_unlocked_photos_v1')) || [];
+        // ===== Fechas y modo de prueba =====
+        // Año de la campaña (los días quedan abiertos para siempre después de diciembre de este año).
+        const ANIO = 2026;
+        const params = new URLSearchParams(window.location.search);
+        // Modo prueba: abre el archivo con  index.html?prueba=1  (desbloquea todos los días)
+        const TEST_MODE = params.get('prueba') === '1';
+        // Simular fecha: index.html?fecha=2026-12-10  (respeta los candados según esa fecha)
+        const SIM_DATE = (() => {
+            const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(params.get('fecha') || '');
+            return m ? new Date(+m[1], +m[2] - 1, +m[3], m[4] ? +m[4] : 12, m[5] ? +m[5] : 0, m[6] ? +m[6] : 0) : null;
+        })();
+        const SIM_OFFSET = SIM_DATE ? SIM_DATE.getTime() - Date.now() : 0;
+        const SFX = (TEST_MODE || SIM_DATE) ? '_test' : '';
+
+        function getNow() { return new Date(Date.now() + SIM_OFFSET); }
+
+        function isDayUnlocked(day) {
+            return TEST_MODE || getNow() >= new Date(ANIO, 11, day, 0, 0, 0);
+        }
+
+        function hasStarted() {
+            return TEST_MODE || getNow() >= new Date(ANIO, 11, 1, 0, 0, 0);
+        }
+
+        function nextLockedDay() {
+            for (const d of daysData) if (!isDayUnlocked(d.day)) return d.day;
+            return null;
+        }
+
+        function countUnlocked() {
+            return daysData.filter(d => isDayUnlocked(d.day)).length;
+        }
+
+        function loadList(key) {
+            try {
+                const v = JSON.parse(localStorage.getItem(key + SFX));
+                return Array.isArray(v) ? v : [];
+            } catch (e) { return []; }
+        }
+
+        function saveList(key, list) {
+            try { localStorage.setItem(key + SFX, JSON.stringify(list)); } catch (e) { /* almacenamiento no disponible */ }
+        }
+
+        let openedDays = loadList('adviento_oshita_clean_v1');
+        let unlockedPhotos = loadList('adviento_oshita_unlocked_photos_v1');
+        let lastUnlockedCount = -1;
         let currentModalDay = null;
 
         function enterApp() {
@@ -254,10 +347,10 @@
         }
 
         function unlockCurrentPhoto() {
-            if (!currentModalDay) return;
+            if (!currentModalDay || !isDayUnlocked(currentModalDay.day)) return;
             if (!unlockedPhotos.includes(currentModalDay.day)) {
                 unlockedPhotos.push(currentModalDay.day);
-                localStorage.setItem('adviento_oshita_unlocked_photos_v1', JSON.stringify(unlockedPhotos));
+                saveList('adviento_oshita_unlocked_photos_v1', unlockedPhotos);
             }
             renderPhotoState(currentModalDay);
         }
@@ -274,6 +367,7 @@
             } else {
                 lockOverlay.classList.remove('hidden');
                 photoImg.classList.add('hidden');
+                photoImg.removeAttribute('src');
             }
         }
 
@@ -292,36 +386,50 @@
         function renderCalendar() {
             const grid = document.getElementById('calendar-grid');
             grid.innerHTML = '';
+            lastUnlockedCount = countUnlocked();
 
             daysData.forEach(item => {
-                const isOpened = openedDays.includes(item.day);
+                const unlocked = isDayUnlocked(item.day);
+                const isOpened = unlocked && openedDays.includes(item.day);
                 const is25 = item.day === 25;
                 const hasLockedPhoto = Boolean(item.photo) && !unlockedPhotos.includes(item.day);
 
                 const card = document.createElement('button');
                 card.type = 'button';
-                card.className = `max-card p-4 text-left flex flex-col justify-between cursor-pointer ${is25 ? 'day-25 col-span-2 sm:col-span-3 md:col-span-2' : ''} ${isOpened ? 'opened' : ''}`;
+                card.className = `max-card p-4 text-left flex flex-col justify-between cursor-pointer ${is25 ? 'day-25 col-span-2 sm:col-span-3 md:col-span-4' : ''} ${isOpened ? 'opened' : ''} ${unlocked ? '' : 'locked'}`;
+
+                const tagText = unlocked ? `${item.tag}${hasLockedPhoto ? ' · 🔒' : ''}` : `🔒 ${item.day} dic`;
+                const previewText = unlocked ? item.preview : `Se abre el ${item.day} de diciembre`;
+                card.setAttribute('aria-disabled', unlocked ? 'false' : 'true');
 
                 card.innerHTML = `
                     <div class="flex items-center justify-between w-full mb-1.5">
                         <span class="font-display text-2xl sm:text-3xl font-bold ${is25 ? 'text-white' : 'text-sky-950'}">${item.day}</span>
-                        <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${is25 ? 'bg-white text-sky-900' : 'bg-sky-100 text-sky-900'}">${item.tag}${hasLockedPhoto ? ' · 🔒' : ''}</span>
+                        <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${is25 ? 'bg-white text-sky-900' : 'bg-sky-100 text-sky-900'}">${tagText}</span>
                     </div>
-                    <p class="text-xs leading-snug font-semibold ${is25 ? 'text-white' : 'text-sky-900'}">${item.preview}</p>
+                    <p class="text-xs leading-snug font-semibold ${is25 ? 'text-white' : 'text-sky-900'}">${previewText}</p>
                 `;
 
-                card.onclick = () => openDay(item);
+                card.onclick = () => {
+                    if (!isDayUnlocked(item.day)) {
+                        card.classList.remove('shake');
+                        void card.offsetWidth;
+                        card.classList.add('shake');
+                        return;
+                    }
+                    openDay(item);
+                };
                 grid.appendChild(card);
             });
         }
 
         function openDay(item) {
+            if (!isDayUnlocked(item.day)) return;
             currentModalDay = item;
 
             if (!openedDays.includes(item.day)) {
                 openedDays.push(item.day);
-                localStorage.setItem('adviento_oshita_clean_v1', JSON.stringify(openedDays));
-                renderCalendar();
+                saveList('adviento_oshita_clean_v1', openedDays);
             }
 
             document.getElementById('modal-badge').innerText = `Día ${item.day}`;
@@ -364,6 +472,7 @@
             const modal = document.getElementById('modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
 
             if (item.day === 25 && typeof confetti === 'function') {
                 confetti({
@@ -380,32 +489,63 @@
             const modal = document.getElementById('modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        let lastStarted = null;
+
+        function applyPhase(started) {
+            document.title = started ? 'Calendario de Adviento' : 'Para Oshita';
+            document.getElementById('main-title').innerText = started ? 'Calendario de Adviento' : 'Para Oshita';
+            document.getElementById('main-subtitle').innerText = started
+                ? 'Oshita, abre cada día y dime cuál carta escrita a mano te toca.'
+                : 'Hay algo preparado para ti entre las nubes.';
+            document.getElementById('calendar-main').classList.toggle('hidden', !started);
+            if (started) renderCalendar();
         }
 
         function updateCountdown() {
-            const now = new Date();
-            let decFirst = new Date(now.getFullYear(), 11, 1, 0, 0, 0);
-            if (now > new Date(now.getFullYear(), 11, 25, 23, 59, 59)) {
-                decFirst = new Date(now.getFullYear() + 1, 11, 1, 0, 0, 0);
+            const started = hasStarted();
+            if (started !== lastStarted) {
+                lastStarted = started;
+                applyPhase(started);
             }
 
-            const diff = decFirst - now;
             const el = document.getElementById('countdown');
             const introEl = document.getElementById('intro-countdown');
+            const big = document.getElementById('big-countdown');
 
-            if (diff <= 0) {
-                const msg = "Lista para tu regalo · 1 de diciembre inicia todo";
-                if (el) el.innerText = msg;
-                if (introEl) introEl.innerText = msg;
-                return;
+            // Próximo momento que se desbloquea: 1 de dic antes de empezar, luego el siguiente día
+            const nextDay = TEST_MODE ? null : (started ? nextLockedDay() : 1);
+
+            let label;
+            let compact = '';
+            if (TEST_MODE) label = 'Modo prueba · todo desbloqueado';
+            else if (nextDay === null) label = '¡Ya están abiertos los 25 días!';
+            else if (!started) label = 'Lista para tu regalo · 1 de diciembre inicia todo';
+            else label = `Falta para abrir el día ${nextDay} · ${nextDay} de diciembre`;
+
+            if (nextDay !== null) {
+                const diff = Math.max(0, new Date(ANIO, 11, nextDay, 0, 0, 0) - getNow());
+                const d = Math.floor(diff / 86400000);
+                const h = Math.floor((diff / 3600000) % 24);
+                const m = Math.floor((diff / 60000) % 60);
+                const sec = Math.floor((diff / 1000) % 60);
+                document.getElementById('cd-d').innerText = d;
+                document.getElementById('cd-h').innerText = String(h).padStart(2, '0');
+                document.getElementById('cd-m').innerText = String(m).padStart(2, '0');
+                document.getElementById('cd-s').innerText = String(sec).padStart(2, '0');
+                big.classList.remove('hidden');
+                compact = ` (${d}d ${h}h ${m}m ${sec}s)`;
+            } else {
+                big.classList.add('hidden');
             }
 
-            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-            const mins = Math.floor((diff / 1000 / 60) % 60);
-            const text = `Lista para tu regalo · 1 de diciembre inicia todo (${days}d ${hours}h ${mins}m)`;
-            if (el) el.innerText = text;
-            if (introEl) introEl.innerText = text;
+            if (el) el.innerText = label;
+            if (introEl) introEl.innerText = label + compact;
+
+            // Si cambió algún candado de día (p. ej. a medianoche), refresca la cuadrícula
+            if (started && countUnlocked() !== lastUnlockedCount) renderCalendar();
         }
 
         function initCloudsCanvas() {
@@ -431,7 +571,7 @@
                 for (let i = 0; i < layer.count; i++) {
                     clouds.push({
                         x: Math.random() * (width + 220) - 110,
-                        y: Math.random() * (layer.yMax - layer.yMin) + layer.yMin,
+                        y: (() => { const yMax = Math.min(layer.yMax, height * 0.85); const yMin = Math.min(layer.yMin, yMax - 40); return Math.random() * (yMax - yMin) + yMin; })(),
                         scale: Math.random() * (layer.scaleMax - layer.scaleMin) + layer.scaleMin,
                         speedX: Math.random() * (layer.speedMax - layer.speedMin) + layer.speedMin,
                         color: layer.color,
@@ -458,10 +598,16 @@
                 ctx.restore();
             }
 
-            function loop() {
+            let last = 0;
+            const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            function loop(t) {
+                // Velocidad independiente de los Hz de la pantalla
+                const dt = last ? Math.min((t - last) / 16.667, 3) : 1;
+                last = t;
                 ctx.clearRect(0, 0, width, height);
                 for (let c of clouds) {
-                    c.x += c.speedX;
+                    if (!reduceMotion) c.x += c.speedX * dt;
                     if (c.x > width + 150) {
                         c.x = -170;
                         c.y = Math.random() * (height * 0.82) + 30;
@@ -470,13 +616,23 @@
                 }
                 requestAnimationFrame(loop);
             }
-            loop();
+            requestAnimationFrame(loop);
         }
 
-        renderCalendar();
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('modal');
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+        });
+
+        if (TEST_MODE || SIM_DATE) {
+            const badge = document.getElementById('test-badge');
+            badge.innerText = SIM_DATE ? `MODO PRUEBA · ${params.get('fecha')}` : 'MODO PRUEBA · todo desbloqueado';
+            badge.classList.remove('hidden');
+        }
+
         initCloudsCanvas();
         updateCountdown();
-        setInterval(updateCountdown, 60000);
+        setInterval(updateCountdown, 1000);
     </script>
 </body>
 </html>
