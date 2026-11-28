@@ -149,7 +149,7 @@
                 Título
             </h2>
 
-            <!-- Foto del día -->
+            <!-- Foto fija del día -->
             <div id="modal-photo-box" class="hidden mb-5 max-w-[260px] mx-auto">
                 <div class="max-photo-box">
                     <img id="modal-photo" src="" alt="Foto del día" class="w-full h-52 object-cover rounded-xl">
@@ -157,7 +157,7 @@
                 </div>
             </div>
 
-            <!-- Decoración gruñón -->
+            <!-- Decoración fija de gruñón -->
             <div id="modal-grunon-box" class="hidden mb-4">
                 <img id="modal-grunon-img" src="" alt="Decoración gruñón" class="w-24 h-24 object-cover mx-auto rounded-2xl border-4 border-white shadow-[0_0_0_3px_#7dd3fc,0_10px_18px_rgba(2,132,199,0.22)]">
             </div>
@@ -203,7 +203,7 @@
             { day: 25, tag: "Día 25", preview: "Ya llegó Santa con tu regalo", title: "¡Feliz Navidad, mi amor!", photo: "Foto10.jpg", grunon: "Grunon4.jpg", caption: "Regalo de Navidad", message: "Ya llegó Santa, mi amor. Me dijo que te diera tu regalo de Navidad que yo le pedí especialmente para ti. Beshosh, pronto irá para allá.", letter: "Feliz Navidad amor! Ya abrí el día 25, soy tu Oshita y ya quiero mi regalo que le pediste a Santa.", isFinal: true }
         ];
 
-        let openedDays = JSON.parse(localStorage.getItem('adviento_oshita_exact_v1')) || [];
+        let openedDays = JSON.parse(localStorage.getItem('adviento_oshita_clean_v1')) || [];
 
         function renderCalendar() {
             const grid = document.getElementById('calendar-grid');
@@ -233,7 +233,7 @@
         function openDay(item) {
             if (!openedDays.includes(item.day)) {
                 openedDays.push(item.day);
-                localStorage.setItem('adviento_oshita_exact_v1', JSON.stringify(openedDays));
+                localStorage.setItem('adviento_oshita_clean_v1', JSON.stringify(openedDays));
                 renderCalendar();
             }
 
@@ -244,7 +244,7 @@
             const photoBox = document.getElementById('modal-photo-box');
             const photoImg = document.getElementById('modal-photo');
             if (item.photo) {
-                photoImg.src = `${item.photo}?v=${Date.now()}`;
+                photoImg.src = item.photo;
                 document.getElementById('modal-photo-caption').innerText = item.caption || 'Oshita y yo';
                 photoBox.classList.remove('hidden');
             } else {
@@ -254,7 +254,7 @@
             const grunonBox = document.getElementById('modal-grunon-box');
             const grunonImg = document.getElementById('modal-grunon-img');
             if (item.grunon) {
-                grunonImg.src = `${item.grunon}?v=${Date.now()}`;
+                grunonImg.src = item.grunon;
                 grunonBox.classList.remove('hidden');
             } else {
                 grunonBox.classList.add('hidden');
