@@ -46,7 +46,7 @@
             z-index: 2;
         }
         .hero-max {
-            background: rgba(255, 255, 255, 0.88);
+            background: rgba(255, 255, 255, 0.90);
             border: 3px solid #ffffff;
             box-shadow:
                 0 0 0 5px #7dd3fc,
@@ -107,10 +107,9 @@
     <header class="relative z-10 pt-8 pb-6 px-4 max-w-4xl mx-auto">
         <div class="hero-max p-6 sm:p-8 text-center">
             <img
-                src="Grunon1.jpg"
+                id="header-grunon"
                 alt="Decoración"
                 class="w-24 h-24 object-cover mx-auto mb-3 rounded-full border-4 border-white shadow-[0_0_0_4px_#7dd3fc,0_10px_20px_rgba(2,132,199,0.25)]"
-                onerror="this.style.display='none'"
             >
 
             <h1 class="font-display text-4xl sm:text-6xl font-bold text-sky-950">
@@ -136,9 +135,9 @@
 
     <!-- Modal -->
     <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-sky-950/60 backdrop-blur-sm p-4">
-        <div class="hero-max max-w-md w-full p-6 relative text-center">
+        <div class="hero-max max-w-md w-full p-6 relative text-center max-h-[90vh] overflow-y-auto">
 
-            <button onclick="closeModal()" aria-label="Cerrar" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-950 font-extrabold flex items-center justify-center transition">
+            <button type="button" onclick="closeModal()" aria-label="Cerrar" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-950 font-extrabold flex items-center justify-center transition cursor-pointer">
                 X
             </button>
 
@@ -153,21 +152,21 @@
             <!-- Foto fija del día -->
             <div id="modal-photo-box" class="hidden mb-5 max-w-[260px] mx-auto">
                 <div class="max-photo-box">
-                    <img id="modal-photo" src="" alt="Foto" class="w-full h-52 object-cover rounded-xl" onerror="this.src='https://via.placeholder.com/300x300/e0f2fe/0284c7?text=Pon+tu+foto'">
+                    <img id="modal-photo" alt="Foto" class="w-full h-52 object-cover rounded-xl">
                     <p id="modal-photo-caption" class="text-sky-950 font-bold text-sm mt-2.5">Oshita y yo</p>
                 </div>
             </div>
 
             <!-- Decoración fija de gruñón -->
             <div id="modal-grunon-box" class="hidden mb-4">
-                <img id="modal-grunon-img" src="Grunon1.jpg" alt="Decoración" class="w-24 h-24 object-cover mx-auto rounded-2xl border-4 border-white shadow-[0_0_0_3px_#7dd3fc,0_10px_18px_rgba(2,132,199,0.22)]" onerror="this.parentElement.classList.add('hidden')">
+                <img id="modal-grunon-img" alt="Decoración" class="w-24 h-24 object-cover mx-auto rounded-2xl border-4 border-white shadow-[0_0_0_3px_#7dd3fc,0_10px_18px_rgba(2,132,199,0.22)]">
             </div>
 
             <p id="modal-message" class="text-sky-950 text-sm sm:text-base leading-relaxed mb-6 font-medium">
                 Mensaje
             </p>
 
-            <a id="modal-whatsapp" href="#" target="_blank" class="hidden w-full py-3.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-500 border-2 border-white text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+            <a id="modal-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full py-3.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-500 border-2 border-white text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
                 <span id="modal-whatsapp-label">Reclamar carta escrita a mano</span>
             </a>
         </div>
@@ -175,6 +174,42 @@
 
     <script>
         const TU_WHATSAPP = "523311848518";
+
+        // Buscador inteligente de imagen (prueba extensiones y mayúsculas/minúsculas automáticamente)
+        function loadSmartImage(imgEl, baseName, onFound, onNotFound) {
+            const cleanBase = baseName.replace(/\.(jpg|jpeg|png|webp|gif)$/i, '');
+            const candidates = [
+                baseName,
+                `${cleanBase}.jpg`,
+                `${cleanBase}.png`,
+                `${cleanBase}.jpeg`,
+                `${cleanBase}.webp`,
+                `${cleanBase.toLowerCase()}.jpg`,
+                `${cleanBase.toLowerCase()}.png`,
+                `${cleanBase.toLowerCase()}.jpeg`,
+                `${cleanBase.toLowerCase()}.webp`,
+                `${cleanBase.toUpperCase()}.JPG`,
+                `${cleanBase.toUpperCase()}.PNG`
+            ];
+            const uniqueCandidates = [...new Set(candidates)];
+            let index = 0;
+
+            imgEl.style.display = '';
+            imgEl.onload = () => {
+                if (typeof onFound === 'function') onFound(imgEl.src);
+            };
+            imgEl.onerror = () => {
+                index++;
+                if (index < uniqueCandidates.length) {
+                    imgEl.src = uniqueCandidates[index];
+                } else {
+                    imgEl.style.display = 'none';
+                    if (typeof onNotFound === 'function') onNotFound();
+                }
+            };
+
+            imgEl.src = uniqueCandidates[0];
+        }
 
         const daysData = [
             { day: 1, tag: "Día 1", preview: "¡Ya llegó diciembre, Oshita!", title: "¡Ya llegó diciembre, Oshita!", photo: "Foto1.jpg", grunon: null, caption: "Arranca el mes contigo", message: "Hoy empieza diciembre, Oshita. Gracias por estar ahí aunque a veces andemos de malas o con sueño.", letter: null },
@@ -204,7 +239,7 @@
             { day: 25, tag: "Día 25", preview: "Ya llegó Santa con tu regalo", title: "¡Feliz Navidad, mi amor!", photo: "Foto10.jpg", grunon: "Grunon4.jpg", caption: "Pedido especialmente para ti", message: "Ya llegó Santa, mi amor. Me dijo que te diera tu regalo de Navidad que yo le pedí especialmente para ti. Beshosh, pronto irá para allá.", letter: "Feliz Navidad amor! Ya abrí el día 25, soy tu Oshita y ya quiero mi regalo que le pediste a Santa.", isFinal: true }
         ];
 
-        let openedDays = JSON.parse(localStorage.getItem('adviento_oshita_final_v1')) || [];
+        let openedDays = JSON.parse(localStorage.getItem('adviento_oshita_final_v2')) || [];
 
         function renderCalendar() {
             const grid = document.getElementById('calendar-grid');
@@ -215,6 +250,7 @@
                 const is25 = item.day === 25;
 
                 const card = document.createElement('button');
+                card.type = 'button';
                 card.className = `max-card p-4 text-left flex flex-col justify-between cursor-pointer ${is25 ? 'day-25 col-span-2 sm:col-span-3 md:col-span-2' : ''} ${isOpened ? 'opened' : ''}`;
 
                 card.innerHTML = `
@@ -233,7 +269,7 @@
         function openDay(item) {
             if (!openedDays.includes(item.day)) {
                 openedDays.push(item.day);
-                localStorage.setItem('adviento_oshita_final_v1', JSON.stringify(openedDays));
+                localStorage.setItem('adviento_oshita_final_v2', JSON.stringify(openedDays));
                 renderCalendar();
             }
 
@@ -242,18 +278,30 @@
             document.getElementById('modal-message').innerText = item.message;
 
             const photoBox = document.getElementById('modal-photo-box');
+            const photoImg = document.getElementById('modal-photo');
             if (item.photo) {
-                document.getElementById('modal-photo').src = item.photo;
-                document.getElementById('modal-photo-caption').innerText = item.caption || 'Oshita y yo';
                 photoBox.classList.remove('hidden');
+                document.getElementById('modal-photo-caption').innerText = item.caption || 'Oshita y yo';
+                loadSmartImage(
+                    photoImg,
+                    item.photo,
+                    null,
+                    () => photoBox.classList.add('hidden')
+                );
             } else {
                 photoBox.classList.add('hidden');
             }
 
             const grunonBox = document.getElementById('modal-grunon-box');
+            const grunonImg = document.getElementById('modal-grunon-img');
             if (item.grunon) {
-                document.getElementById('modal-grunon-img').src = item.grunon;
                 grunonBox.classList.remove('hidden');
+                loadSmartImage(
+                    grunonImg,
+                    item.grunon,
+                    null,
+                    () => grunonBox.classList.add('hidden')
+                );
             } else {
                 grunonBox.classList.add('hidden');
             }
@@ -305,7 +353,6 @@
             el.innerText = `Faltan ${days}d ${hours}h ${mins}m para Navidad`;
         }
 
-        // Capas de nubes en azul cielo y blanco
         function initCloudsCanvas() {
             const canvas = document.getElementById('clouds-canvas');
             const ctx = canvas.getContext('2d');
@@ -371,6 +418,7 @@
             loop();
         }
 
+        loadSmartImage(document.getElementById('header-grunon'), 'Grunon1.jpg');
         renderCalendar();
         initCloudsCanvas();
         updateCountdown();
