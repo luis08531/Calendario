@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario de Adviento</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.95), transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(125, 211, 252, 0.85), transparent 45%),
+                linear-gradient(160deg, #38bdf8 0%, #bae6fd 48%, #ffffff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #0c4a6e;
+        }
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        #clouds-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .maximal-pattern {
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.55) 1.5px, transparent 1.5px),
+                repeating-linear-gradient(
+                    45deg,
+                    rgba(255, 255, 255, 0.12) 0px,
+                    rgba(255, 255, 255, 0.12) 3px,
+                    transparent 3px,
+                    transparent 18px
+                );
+            background-size: 24px 24px, auto;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .hero-max {
+            background: rgba(255, 255, 255, 0.88);
+            border: 3px solid #ffffff;
+            box-shadow:
+                0 0 0 5px #7dd3fc,
+                0 0 0 9px #ffffff,
+                0 18px 36px rgba(2, 132, 199, 0.25);
+            border-radius: 32px;
+        }
+        .max-card {
+            background: rgba(255, 255, 255, 0.92);
+            border: 2.5px solid #ffffff;
+            box-shadow:
+                0 0 0 3px #7dd3fc,
+                0 10px 22px rgba(2, 132, 199, 0.2);
+            border-radius: 22px;
+            transition: all 0.25s ease;
+        }
+        .max-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow:
+                0 0 0 4px #38bdf8,
+                0 16px 30px rgba(3, 105, 161, 0.32);
+            background: #ffffff;
+        }
+        .max-card.opened {
+            background: #f0f9ff;
+            box-shadow:
+                0 0 0 3px #38bdf8,
+                0 10px 22px rgba(2, 132, 199, 0.22);
+        }
+        .max-card.day-25 {
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+            border: 3px solid #ffffff;
+            color: #ffffff;
+            box-shadow:
+                0 0 0 4px #e0f2fe,
+                0 0 0 7px #ffffff,
+                0 18px 34px rgba(2, 132, 199, 0.42);
+        }
+        .max-photo-box {
+            background: #ffffff;
+            padding: 10px 10px 22px 10px;
+            border-radius: 18px;
+            border: 2px solid #7dd3fc;
+            box-shadow:
+                0 0 0 4px #ffffff,
+                0 0 0 8px #bae6fd,
+                0 16px 28px rgba(12, 74, 110, 0.25);
+        }
+    </style>
+</head>
+<body class="relative pb-20">
+
+    <!-- Capas de nubes y patrón maximalista -->
+    <canvas id="clouds-canvas"></canvas>
+    <div class="maximal-pattern"></div>
+
+    <!-- Encabezado -->
+    <header class="relative z-10 pt-8 pb-6 px-4 max-w-4xl mx-auto">
+        <div class="hero-max p-6 sm:p-8 text-center">
+            <img
+                src="Grunon1.jpg"
+                alt="Decoración"
+                class="w-24 h-24 object-cover mx-auto mb-3 rounded-full border-4 border-white shadow-[0_0_0_4px_#7dd3fc,0_10px_20px_rgba(2,132,199,0.25)]"
+                onerror="this.style.display='none'"
+            >
+
+            <h1 class="font-display text-4xl sm:text-6xl font-bold text-sky-950">
+                Calendario de Adviento
+            </h1>
+
+            <p class="text-sky-900 font-semibold text-sm sm:text-base mt-2 max-w-md mx-auto">
+                Oshita, abre cada día y dime cuál carta escrita a mano te toca.
+            </p>
+
+            <div id="countdown" class="mt-4 inline-block bg-sky-100 border-2 border-sky-300 px-5 py-2 rounded-full text-xs sm:text-sm font-bold text-sky-950 shadow-sm">
+                Calculando cuenta regresiva...
+            </div>
+        </div>
+    </header>
+
+    <!-- Cuadrícula de 25 días -->
+    <main class="relative z-10 max-w-6xl mx-auto px-4">
+        <div id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+            <!-- Generado con JS -->
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-sky-950/60 backdrop-blur-sm p-4">
+        <div class="hero-max max-w-md w-full p-6 relative text-center">
+
+            <button onclick="closeModal()" aria-label="Cerrar" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-950 font-extrabold flex items-center justify-center transition">
+                X
+            </button>
+
+            <span id="modal-badge" class="inline-block bg-sky-100 border border-sky-300 text-sky-950 text-xs font-extrabold px-3.5 py-1 rounded-full mb-2">
+                Día 1
+            </span>
+
+            <h2 id="modal-title" class="font-display text-2xl sm:text-3xl text-sky-950 mb-4">
+                Título
+            </h2>
+
+            <!-- Foto fija del día -->
+            <div id="modal-photo-box" class="hidden mb-5 max-w-[260px] mx-auto">
+                <div class="max-photo-box">
+                    <img id="modal-photo" src="" alt="Foto" class="w-full h-52 object-cover rounded-xl" onerror="this.src='https://via.placeholder.com/300x300/e0f2fe/0284c7?text=Pon+tu+foto'">
+                    <p id="modal-photo-caption" class="text-sky-950 font-bold text-sm mt-2.5">Oshita y yo</p>
+                </div>
+            </div>
+
+            <!-- Decoración fija de gruñón -->
+            <div id="modal-grunon-box" class="hidden mb-4">
+                <img id="modal-grunon-img" src="Grunon1.jpg" alt="Decoración" class="w-24 h-24 object-cover mx-auto rounded-2xl border-4 border-white shadow-[0_0_0_3px_#7dd3fc,0_10px_18px_rgba(2,132,199,0.22)]" onerror="this.parentElement.classList.add('hidden')">
+            </div>
+
+            <p id="modal-message" class="text-sky-950 text-sm sm:text-base leading-relaxed mb-6 font-medium">
+                Mensaje
+            </p>
+
+            <a id="modal-whatsapp" href="#" target="_blank" class="hidden w-full py-3.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-500 border-2 border-white text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+                <span id="modal-whatsapp-label">Reclamar carta escrita a mano</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const TU_WHATSAPP = "523311848518";
+
+        const daysData = [
+            { day: 1, tag: "Día 1", preview: "¡Ya llegó diciembre, Oshita!", title: "¡Ya llegó diciembre, Oshita!", photo: "Foto1.jpg", grunon: null, caption: "Arranca el mes contigo", message: "Hoy empieza diciembre, Oshita. Gracias por estar ahí aunque a veces andemos de malas o con sueño.", letter: null },
+            { day: 2, tag: "Carta 1", preview: "Carta a mano: lo que pienso", title: "Carta 1: No soy cursi, pero...", photo: null, grunon: "Grunon1.jpg", caption: "", message: "Te escribí a mano lo que de verdad pienso de ti cuando nadie está viendo. Pídemela cuando nos veamos.", letter: "Hola amor, soy tu Oshita y quiero reclamar mi Carta 1 (Día 2) escrita a mano." },
+            { day: 3, tag: "Día 3", preview: "A veces andas gruñona", title: "A veces andas gruñona", photo: "Foto2.jpg", grunon: "Grunon2.jpg", caption: "Hasta gruñona te ves bien", message: "Te ves igual de bonita hasta cuando andas gruñona, Oshita.", letter: null },
+            { day: 4, tag: "Día 4", preview: "Pensando en ti hoy", title: "Pensando en ti hoy", photo: null, grunon: "Grunon3.jpg", caption: "", message: "Hoy solo quería recordarte que me encantas, Oshita, y que me da gusto tenerte cerca.", letter: null },
+            { day: 5, tag: "Carta 2", preview: "Carta a mano: tus caras y genio", title: "Carta 2: Tus caras y tu genio", photo: null, grunon: "Grunon4.jpg", caption: "", message: "Carta escrita a mano sobre lo que me encanta de tu forma de ser, incluido tu lado gruñón.", letter: "Amor, soy Oshita y quiero reclamar mi Carta 2 (Día 5) escrita a mano." },
+            { day: 6, tag: "Día 6", preview: "Recuerdo favorito", title: "Recuerdo favorito", photo: "Foto3.jpg", grunon: null, caption: "Un gran momento", message: "Me quedé viendo esta foto y me acordé de ese día contigo, Oshita.", letter: null },
+            { day: 7, tag: "Día 7", preview: "Hoy te tocaba leer esto", title: "Hoy te tocaba leer esto", photo: null, grunon: "Grunon1.jpg", caption: "", message: "Neta me importas mucho, Oshita. Cuídate y no andes haciendo corajes por nada.", letter: null },
+            { day: 8, tag: "Carta 3", preview: "Carta a mano: lo que no digo diario", title: "Carta 3: Lo que no te digo diario", photo: null, grunon: "Grunon2.jpg", caption: "", message: "Otra carta a mano donde me suelto un poco más de lo normal. Avísame para dártela.", letter: "Hola amor, quiero reclamar mi Carta 3 (Día 8) escrita a mano." },
+            { day: 9, tag: "Día 9", preview: "Contigo siempre", title: "Contigo siempre", photo: "Foto4.jpg", grunon: null, caption: "Tiempo que pasa rápido", message: "No importa si es plan tranquilo o de andar de aquí para allá, contigo pasa rápido el tiempo.", letter: null },
+            { day: 10, tag: "Carta 4", preview: "Carta a mano: por si andas de malas", title: "Carta 4: Por si andas de malas", photo: null, grunon: "Grunon3.jpg", caption: "", message: "Carta escrita a mano para cuando tengas un día pesado o andes gruñona, Oshita.", letter: "Amor, quiero reclamar mi Carta 4 (Día 10) escrita a mano." },
+            { day: 11, tag: "Día 11", preview: "Un abrazo pendiente", title: "Un abrazo pendiente", photo: null, grunon: "Grunon4.jpg", caption: "", message: "Te debo un buen abrazo apretado la próxima vez que nos veamos, Oshita, aunque andes gruñona.", letter: null },
+            { day: 12, tag: "Día 12", preview: "Tú y yo", title: "Tú y yo", photo: "Foto5.jpg", grunon: null, caption: "Pláticas sin fin", message: "Hablar contigo se me hace lo más natural del mundo, Oshita.", letter: null },
+            { day: 13, tag: "Carta 5", preview: "Carta a mano: gracias por aguantarme", title: "Carta 5: Gracias por aguantarme", photo: null, grunon: "Grunon1.jpg", caption: "", message: "Carta a mano agradeciendo tu paciencia y todo lo bueno que traes.", letter: "Hola, soy tu Oshita y reclamo mi Carta 5 (Día 13) escrita a mano." },
+            { day: 14, tag: "Día 14", preview: "Ya vamos a la mitad", title: "Ya vamos a la mitad", photo: null, grunon: null, caption: "", message: "Mitad del camino, Oshita. Sigues siendo mi persona favorita para molestar.", letter: null },
+            { day: 15, tag: "Día 15", preview: "Qué suerte tenerte", title: "Qué suerte tenerte", photo: "Foto6.jpg", grunon: null, caption: "De lo mejor del año", message: "De todas las cosas que pasaron este año, esto sigue siendo de lo mejor.", letter: null },
+            { day: 16, tag: "Carta 6", preview: "Carta a mano: lo que admiro de ti", title: "Carta 6: Lo que admiro de ti", photo: null, grunon: "Grunon2.jpg", caption: "", message: "Carta escrita a mano sobre lo capaz y fuerte que eres, aunque a veces no lo notes.", letter: "Hoy vengo a reclamar mi Carta 6 (Día 16) escrita a mano." },
+            { day: 17, tag: "Día 17", preview: "Quiero estar contigo pase lo que pase", title: "Pase lo que pase", photo: null, grunon: "Grunon3.jpg", caption: "", message: "Quiero estar contigo pase lo que pase, sin ningún problema, complicación o discusiones.", letter: null },
+            { day: 18, tag: "Día 18", preview: "Qué bien te ves", title: "Qué bien te ves", photo: "Foto7.jpg", grunon: null, caption: "Ni modo, tenía que decirlo", message: "Ni modo, tenía que decirlo: te ves increíble en esta foto, Oshita.", letter: null },
+            { day: 19, tag: "Carta 7", preview: "Carta a mano: planes pendientes", title: "Carta 7: Planes pendientes", photo: null, grunon: "Grunon4.jpg", caption: "", message: "Carta a mano con cosas que quiero que hagamos juntos el próximo año.", letter: "Amor, quiero reclamar mi Carta 7 (Día 19) escrita a mano." },
+            { day: 20, tag: "Día 20", preview: "Luces de diciembre", title: "Luces de diciembre", photo: "Foto8.jpg", grunon: null, caption: "Mejor contigo", message: "Se ve bonito diciembre, pero se ve mejor contigo, Oshita.", letter: null },
+            { day: 21, tag: "Carta 8", preview: "Carta a mano: ya casi Navidad", title: "Carta 8: Ya casi Navidad", photo: null, grunon: "Grunon1.jpg", caption: "", message: "Penúltima carta escrita a mano antes de que llegue el día 25.", letter: "Voy a pedirte mi Carta 8 (Día 21) escrita a mano." },
+            { day: 22, tag: "Día 22", preview: "Ya falta poco", title: "Ya falta poco", photo: "Foto9.jpg", grunon: null, caption: "Faltan 3 días", message: "Tres días y llega lo bueno. Ve preparando espacio para tu detalle, Oshita.", letter: null },
+            { day: 23, tag: "Día 23", preview: "Pista del regalo del 25", title: "Pista del regalo", photo: null, grunon: "Grunon2.jpg", caption: "", message: "No es algo al azar: lo pensé bien para ti y va acompañado de la última carta.", letter: null },
+            { day: 24, tag: "Día 24", preview: "Pásala bien con tu familia mi vida", title: "Feliz Nochebuena", photo: null, grunon: null, caption: "", message: "Pásala bien con tu familia mi vida, mañana es un día muy esperado. Te amooo muchooo, beshosh y feliz Nochebuena.", letter: null },
+            { day: 25, tag: "Día 25", preview: "Ya llegó Santa con tu regalo", title: "¡Feliz Navidad, mi amor!", photo: "Foto10.jpg", grunon: "Grunon4.jpg", caption: "Pedido especialmente para ti", message: "Ya llegó Santa, mi amor. Me dijo que te diera tu regalo de Navidad que yo le pedí especialmente para ti. Beshosh, pronto irá para allá.", letter: "Feliz Navidad amor! Ya abrí el día 25, soy tu Oshita y ya quiero mi regalo que le pediste a Santa.", isFinal: true }
+        ];
+
+        let openedDays = JSON.parse(localStorage.getItem('adviento_oshita_final_v1')) || [];
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+
+            daysData.forEach(item => {
+                const isOpened = openedDays.includes(item.day);
+                const is25 = item.day === 25;
+
+                const card = document.createElement('button');
+                card.className = `max-card p-4 text-left flex flex-col justify-between cursor-pointer ${is25 ? 'day-25 col-span-2 sm:col-span-3 md:col-span-2' : ''} ${isOpened ? 'opened' : ''}`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between w-full mb-1.5">
+                        <span class="font-display text-2xl sm:text-3xl font-bold ${is25 ? 'text-white' : 'text-sky-950'}">${item.day}</span>
+                        <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${is25 ? 'bg-white text-sky-900' : 'bg-sky-100 text-sky-900'}">${item.tag}</span>
+                    </div>
+                    <p class="text-xs leading-snug font-semibold ${is25 ? 'text-white' : 'text-sky-900'}">${item.preview}</p>
+                `;
+
+                card.onclick = () => openDay(item);
+                grid.appendChild(card);
+            });
+        }
+
+        function openDay(item) {
+            if (!openedDays.includes(item.day)) {
+                openedDays.push(item.day);
+                localStorage.setItem('adviento_oshita_final_v1', JSON.stringify(openedDays));
+                renderCalendar();
+            }
+
+            document.getElementById('modal-badge').innerText = `Día ${item.day}`;
+            document.getElementById('modal-title').innerText = item.title;
+            document.getElementById('modal-message').innerText = item.message;
+
+            const photoBox = document.getElementById('modal-photo-box');
+            if (item.photo) {
+                document.getElementById('modal-photo').src = item.photo;
+                document.getElementById('modal-photo-caption').innerText = item.caption || 'Oshita y yo';
+                photoBox.classList.remove('hidden');
+            } else {
+                photoBox.classList.add('hidden');
+            }
+
+            const grunonBox = document.getElementById('modal-grunon-box');
+            if (item.grunon) {
+                document.getElementById('modal-grunon-img').src = item.grunon;
+                grunonBox.classList.remove('hidden');
+            } else {
+                grunonBox.classList.add('hidden');
+            }
+
+            const waLink = document.getElementById('modal-whatsapp');
+            const waLabel = document.getElementById('modal-whatsapp-label');
+            if (item.letter) {
+                waLink.href = `https://wa.me/${TU_WHATSAPP}?text=${encodeURIComponent(item.letter)}`;
+                waLabel.innerText = item.isFinal ? 'Avisar que ya quiero mi regalo' : 'Reclamar mi carta escrita a mano';
+                waLink.classList.remove('hidden');
+            } else {
+                waLink.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            if (item.day === 25 && typeof confetti === 'function') {
+                confetti({
+                    particleCount: 150,
+                    spread: 90,
+                    colors: ['#ffffff', '#e0f2fe', '#7dd3fc', '#0284c7'],
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateCountdown() {
+            const now = new Date();
+            const christmas = new Date(now.getFullYear(), 11, 25, 0, 0, 0);
+            const diff = christmas - now;
+            const el = document.getElementById('countdown');
+
+            if (diff <= 0) {
+                el.innerText = "¡Feliz Navidad, Oshita! Ya puedes abrir el día 25.";
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / 1000 / 60) % 60);
+            el.innerText = `Faltan ${days}d ${hours}h ${mins}m para Navidad`;
+        }
+
+        // Capas de nubes en azul cielo y blanco
+        function initCloudsCanvas() {
+            const canvas = document.getElementById('clouds-canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            const layers = [
+                { count: 9, scaleMin: 0.65, scaleMax: 0.90, speedMin: 0.22, speedMax: 0.38, color: '#ffffff', alpha: 0.65, yMin: 30,  yMax: 260 },
+                { count: 8, scaleMin: 0.95, scaleMax: 1.25, speedMin: 0.38, speedMax: 0.62, color: '#f0f9ff', alpha: 0.75, yMin: 160, yMax: 540 },
+                { count: 6, scaleMin: 1.25, scaleMax: 1.55, speedMin: 0.60, speedMax: 0.90, color: '#e0f2fe', alpha: 0.65, yMin: 340, yMax: 800 }
+            ];
+
+            const clouds = [];
+            layers.forEach(layer => {
+                for (let i = 0; i < layer.count; i++) {
+                    clouds.push({
+                        x: Math.random() * (width + 220) - 110,
+                        y: Math.random() * (layer.yMax - layer.yMin) + layer.yMin,
+                        scale: Math.random() * (layer.scaleMax - layer.scaleMin) + layer.scaleMin,
+                        speedX: Math.random() * (layer.speedMax - layer.speedMin) + layer.speedMin,
+                        color: layer.color,
+                        alpha: layer.alpha
+                    });
+                }
+            });
+
+            function drawCloud(x, y, scale, color, alpha) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(scale, scale);
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = color;
+
+                ctx.beginPath();
+                ctx.arc(0, 0, 28, Math.PI * 0.5, Math.PI * 1.5);
+                ctx.arc(26, -12, 34, Math.PI * 1.0, Math.PI * 1.85);
+                ctx.arc(58, -6, 26, Math.PI * 1.2, Math.PI * 0.1);
+                ctx.arc(66, 12, 22, Math.PI * 1.5, Math.PI * 0.5);
+                ctx.lineTo(0, 28);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function loop() {
+                ctx.clearRect(0, 0, width, height);
+                for (let c of clouds) {
+                    c.x += c.speedX;
+                    if (c.x > width + 150) {
+                        c.x = -170;
+                        c.y = Math.random() * (height * 0.82) + 30;
+                    }
+                    drawCloud(c.x, c.y, c.scale, c.color, c.alpha);
+                }
+                requestAnimationFrame(loop);
+            }
+            loop();
+        }
+
+        renderCalendar();
+        initCloudsCanvas();
+        updateCountdown();
+        setInterval(updateCountdown, 60000);
+    </script>
+</body>
+</html>
