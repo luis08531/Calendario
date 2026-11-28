@@ -107,6 +107,7 @@
     <header class="relative z-10 pt-8 pb-6 px-4 max-w-4xl mx-auto">
         <div class="hero-max p-6 sm:p-8 text-center">
             <img
+                id="header-grunon-img"
                 src="Grunon1.jpg"
                 alt="Grunon1.jpg"
                 class="w-24 h-24 object-cover mx-auto mb-3 rounded-full border-4 border-white shadow-[0_0_0_4px_#7dd3fc,0_10px_20px_rgba(2,132,199,0.25)]"
@@ -154,12 +155,14 @@
                 <div class="max-photo-box">
                     <img id="modal-photo" src="" alt="Foto del día" class="w-full h-52 object-cover rounded-xl">
                     <p id="modal-photo-caption" class="text-sky-950 font-bold text-sm mt-2.5">Oshita y yo</p>
+                    <p id="modal-photo-error" class="hidden text-sky-800 bg-sky-100 rounded-lg px-2 py-1 text-[11px] font-bold mt-2"></p>
                 </div>
             </div>
 
             <!-- Decoración fija de gruñón -->
             <div id="modal-grunon-box" class="hidden mb-4">
                 <img id="modal-grunon-img" src="" alt="Decoración gruñón" class="w-24 h-24 object-cover mx-auto rounded-2xl border-4 border-white shadow-[0_0_0_3px_#7dd3fc,0_10px_18px_rgba(2,132,199,0.22)]">
+                <p id="modal-grunon-error" class="hidden text-sky-800 bg-sky-100 rounded-lg px-2 py-1 text-[11px] font-bold mt-2 inline-block"></p>
             </div>
 
             <p id="modal-message" class="text-sky-950 text-sm sm:text-base leading-relaxed mb-6 font-medium">
@@ -205,6 +208,18 @@
 
         let openedDays = JSON.parse(localStorage.getItem('adviento_oshita_clean_v1')) || [];
 
+        function bindImageStatus(imgEl, errorEl, fileName) {
+            errorEl.classList.add('hidden');
+            errorEl.innerText = '';
+            imgEl.onload = () => {
+                errorEl.classList.add('hidden');
+            };
+            imgEl.onerror = () => {
+                errorEl.innerText = `No se encontró ${fileName} junto a index.html`;
+                errorEl.classList.remove('hidden');
+            };
+        }
+
         function renderCalendar() {
             const grid = document.getElementById('calendar-grid');
             grid.innerHTML = '';
@@ -243,19 +258,23 @@
 
             const photoBox = document.getElementById('modal-photo-box');
             const photoImg = document.getElementById('modal-photo');
+            const photoErr = document.getElementById('modal-photo-error');
             if (item.photo) {
-                photoImg.src = item.photo;
-                document.getElementById('modal-photo-caption').innerText = item.caption || 'Oshita y yo';
                 photoBox.classList.remove('hidden');
+                document.getElementById('modal-photo-caption').innerText = item.caption || 'Oshita y yo';
+                bindImageStatus(photoImg, photoErr, item.photo);
+                photoImg.src = item.photo;
             } else {
                 photoBox.classList.add('hidden');
             }
 
             const grunonBox = document.getElementById('modal-grunon-box');
             const grunonImg = document.getElementById('modal-grunon-img');
+            const grunonErr = document.getElementById('modal-grunon-error');
             if (item.grunon) {
-                grunonImg.src = item.grunon;
                 grunonBox.classList.remove('hidden');
+                bindImageStatus(grunonImg, grunonErr, item.grunon);
+                grunonImg.src = item.grunon;
             } else {
                 grunonBox.classList.add('hidden');
             }
